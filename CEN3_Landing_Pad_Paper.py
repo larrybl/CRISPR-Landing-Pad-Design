@@ -1192,6 +1192,7 @@ def _style():
         "axes.spines.top": False,
         "axes.spines.right": False,
         "figure.dpi": 300,
+        "pdf.fonttype": 42,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
     })
@@ -1372,7 +1373,7 @@ def figure_4_4_thesis(args, palette_name="i"):
     axA.set_xscale("log")
     axA.set_yticks(y, stage_labels, fontsize=29)
     axA.set_xlabel("Number of sequences")
-    axA.text(0.0, 1.03, "A", transform=axA.transAxes, fontsize=29,
+    axA.text(0.0, 1.03, "a", transform=axA.transAxes, fontsize=29,
              fontweight="bold", ha="left", va="bottom")
     # Arrows show that each row is the output passed into the next filter.
     for upper, lower in zip(y[:-1], y[1:]):
@@ -1413,7 +1414,7 @@ def figure_4_4_thesis(args, palette_name="i"):
              transform=axB.transAxes, fontsize=25, color="0.35",
              ha="right", va="bottom", fontweight="bold",
              bbox=dict(facecolor="white", edgecolor="none", alpha=0.88, pad=1.5))
-    axB.text(0.0, 1.03, "B", transform=axB.transAxes, fontsize=29,
+    axB.text(0.0, 1.03, "b", transform=axB.transAxes, fontsize=29,
              fontweight="bold", ha="left", va="bottom")
     _floating_axes(axB)
 
@@ -1422,6 +1423,8 @@ def figure_4_4_thesis(args, palette_name="i"):
         "Figure_4.4_Computational_Generation_and_Filtering_of_Synthetic_Cas9_Landing-Pad_Targets.png",
     )
     fig.savefig(output_path, dpi=300, bbox_inches="tight")
+    # Vector copy for journal submission (G3 prefers vector charts).
+    fig.savefig(output_path[:-4] + ".pdf", bbox_inches="tight")
     plt.close(fig)
     print(f"[figures] Figure 4.4 — {len(runs)} runs, stage1 {s1.mean():,.0f}, "
           f"stage2 {s2.mean():.1f}, top {len(surv_top)} designed vs "
@@ -2372,10 +2375,10 @@ def _publication_pam_landscape(args, dest):
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f'{int(x):,}'))
     ax.tick_params(axis='x', labelsize=16)
     # Figure 2 uses 29-pt panel letters on a 20-inch-wide canvas.
-    # Scale for this 11.7-inch canvas so plain A/B have the same apparent size
+    # Scale for this 11.7-inch canvas so plain a/b (lowercase, per G3) have the same apparent size
     # when both publication figures are placed at equal manuscript width.
     panel_letter_size = 29 * (11.7 / 20.0)
-    ax.set_title('A', loc='left',
+    ax.set_title('a', loc='left',
                  fontsize=panel_letter_size, weight='normal', pad=14)
     # Same sequential filtering as the original, with current SGD results.
     labels = [f'PAMs within {inventory_bp:,} bp', 'Within 20 bp of CEN',
@@ -2413,10 +2416,13 @@ def _publication_pam_landscape(args, dest):
     # Place plain A/B at one common figure-coordinate left edge.
     panel_b = counts.get_position()
     fig.text(pos_a.x0, panel_b.y1 + .03 * panel_b.height,
-             'B', fontsize=panel_letter_size, fontweight='normal',
+             'b', fontsize=panel_letter_size, fontweight='normal',
              ha='left', va='bottom')
     fig.savefig(os.path.join(dest, 'Figure_01_CEN3_Native_PAM_Landscape.png'),
                 dpi=300, bbox_inches='tight')
+    # Vector copy for journal submission (G3 prefers vector charts).
+    fig.savefig(os.path.join(dest, 'Figure_01_CEN3_Native_PAM_Landscape.pdf'),
+                bbox_inches='tight')
     plt.close(fig)
     with open(os.path.join(dest, 'CEN3_Native_PAM_Landscape_Sites.csv'), 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -2526,7 +2532,7 @@ def cmd_publication_figures(args):
     ax.set_ylim(0,1.03)
     ax.set_xlabel('Maximum native-genome CFD (lower is better)', fontsize=13)
     ax.set_ylabel('Predicted Doench score\n(higher is better)', fontsize=13, labelpad=11)
-    ax.set_title('Computationally predicted properties of published targets',loc='left',fontsize=14)
+    # ax.set_title('Computationally predicted properties of published targets',loc='left',fontsize=14)
     ax.tick_params(axis='both', labelsize=12, width=1.2, length=5)
     ax.spines['left'].set_position(('outward', 4))
     ax.spines['bottom'].set_position(('outward', 4))
@@ -3513,9 +3519,11 @@ def paper_cli(argv=None):
         # Figure 1: exact original plot routine and parameters.
         _publication_pam_landscape(a,tmp)
         shutil.copy2(Path(tmp)/'Figure_01_CEN3_Native_PAM_Landscape.png',output/'Figure_1_Native_CEN3_PAM_Availability_and_Guide_Site_Filtering.png')
+        shutil.copy2(Path(tmp)/'Figure_01_CEN3_Native_PAM_Landscape.pdf',output/'Figure_1_Native_CEN3_PAM_Availability_and_Guide_Site_Filtering.pdf')
         # Figure 2: thesis-matched computational plot; original drawing unchanged.
         figure_4_4_thesis(a)
         shutil.copy2(Path(tmp)/'Figure_4.4_Computational_Generation_and_Filtering_of_Synthetic_Cas9_Landing-Pad_Targets.png',output/'Figure_2_Generation_and_Filtering_of_Cas9_Landing_Pad_Targets.png')
+        shutil.copy2(Path(tmp)/'Figure_4.4_Computational_Generation_and_Filtering_of_Synthetic_Cas9_Landing-Pad_Targets.pdf',output/'Figure_2_Generation_and_Filtering_of_Cas9_Landing_Pad_Targets.pdf')
         # Figure 3: EXACT original two-axis chart, using original checkpoints without resampling.
         import matplotlib
         matplotlib.use('Agg')
@@ -3528,7 +3536,7 @@ def paper_cli(argv=None):
         plt.rcParams.update({'font.family':'sans-serif',
             'font.sans-serif':['Arial','Helvetica','DejaVu Sans'],
             'font.size':13,'axes.labelsize':14,'xtick.labelsize':12,
-            'ytick.labelsize':12,'legend.fontsize':11,'savefig.dpi':300,
+            'ytick.labelsize':12,'legend.fontsize':11,'savefig.dpi':300,'pdf.fonttype':42,
             'axes.spines.top':False,'axes.spines.right':False})
         x=df['cumulative_n'].to_numpy(float)
         on=df['best_doench_joint'].to_numpy(float)
@@ -3545,13 +3553,14 @@ def paper_cli(argv=None):
         left.spines['left'].set_position(('outward',6));left.spines['bottom'].set_position(('outward',6))
         for ax in (left,right): ax.spines['top'].set_visible(False)
         left.spines['right'].set_visible(False);right.spines['left'].set_visible(False);right.spines['bottom'].set_visible(False)
-        right.spines['right'].set_position(('outward',6));left.grid(False);right.grid(False)
+        right.spines['right'].set_position(('outward',6));right.spines['right'].set_visible(True);left.grid(False);right.grid(False)
         left.set_xscale('log',base=10);left.set_xlim(1e4,1_000_000_000)
         left.xaxis.set_major_locator(LogLocator(base=10,numticks=7))
         left.xaxis.set_major_formatter(LogFormatterMathtext(base=10))
         left.set_xlabel('Number of candidates searched')
         left.legend([h1,h2],[h1.get_label(),h2.get_label()],loc='upper left',frameon=False)
         fig.savefig(output/'Figure_3_Effect_of_Search_Size_on_Predicted_Cas9_Landing_Pad_Guide_Quality.png',dpi=300,bbox_inches='tight')
+        fig.savefig(output/'Figure_3_Effect_of_Search_Size_on_Predicted_Cas9_Landing_Pad_Guide_Quality.pdf',bbox_inches='tight')
         plt.close(fig)
         # Figure 4 source rows: run same complete literature calculation, which writes
         # unwanted legacy plots ONLY into the disposable temporary folder.
@@ -3581,7 +3590,7 @@ def paper_cli(argv=None):
         ax.set_xlim(0,1.02);ax.set_ylim(0,1.03)
         ax.set_xlabel('Maximum native-genome CFD (lower is better)',fontsize=13)
         ax.set_ylabel('Predicted Doench score\n(higher is better)',fontsize=13,labelpad=11)
-        ax.set_title('Computationally predicted properties of published targets',loc='left',fontsize=14)
+        # ax.set_title('Computationally predicted properties of published targets',loc='left',fontsize=14)
         ax.tick_params(axis='both',labelsize=12,width=1.2,length=5)
         ax.spines['left'].set_position(('outward',4));ax.spines['bottom'].set_position(('outward',4))
         ax.spines['left'].set_linewidth(1.2);ax.spines['bottom'].set_linewidth(1.2)
@@ -3589,6 +3598,7 @@ def paper_cli(argv=None):
         leg.get_frame().set_facecolor('white');leg.get_frame().set_edgecolor('#B0B0B0');leg.get_frame().set_linewidth(.8)
         fig.subplots_adjust(left=.24,right=.98,bottom=.17,top=.91)
         fig.savefig(output/'Figure_4_Predicted_Properties_of_Published_Landing_Pad_Designs.png',dpi=300,bbox_inches='tight')
+        fig.savefig(output/'Figure_4_Predicted_Properties_of_Published_Landing_Pad_Designs.pdf',bbox_inches='tight')
         plt.close(fig)
         # Preserve machine-readable supporting information, not extra figures.
         shutil.copy2(Path(tmp)/'published_landing_pad_literature_comparison.csv', output/'Figure_4_Source_Data.csv')
